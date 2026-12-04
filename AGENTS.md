@@ -67,9 +67,11 @@ paid usage / creditの不要な消費を避ける。
   task全体へ機械的に適用しない
 - deterministicなformat、lint、test、diff、CI status等はtool結果を正本として再利用し、
   AIが同じ事実を理由なく繰り返し再推論・再確認しない
+- local validationはchanged behaviorをcoverするfocused testを優先する。CIがfull regressionの
+  正本である場合、具体的な理由なしにAI session内でfull suiteを重複実行・監視しない
 - 長時間commandについて、結果が変化し得ない短い間隔でのpollingを繰り返さない。
   完了確認は合理的な間隔または利用可能なcompletion mechanismを使う
-- local validationとreviewの範囲は「テストと品質確認」「AI code review」に従う
+- PR reviewの開始点とre-reviewの範囲は「AI code review」に従う
 - AIが必要な情報をIssue、PR、tool result、current sessionで既に取得済みなら、stalenessの
   合理的懸念がない限り同じ情報を再取得しない
 - resource / credit節約を理由にcorrectness、security、data integrity、information-flow boundary、
@@ -201,15 +203,16 @@ paid usage / creditの不要な消費を避ける。
 
 ### テストと品質確認
 
-- Pull Request前に`python -m ruff format --check .`と`python -m ruff check .`を実行する
-  （CIのrequired check `quality`も同じ検査を行う）
+- 変更内容に応じて、Pull Request前に`python -m ruff format --check .`と`python -m ruff check .`を
+  実行する（CIのrequired check `quality`も同じ検査を行う）
 - source code・test codeを変更した場合は、変更したbehaviorと直接のregression boundaryをcoverする
   focused testを実装中・Pull Request前に実行する。必要なtestを追加・更新し、対象testがpassすることを確認する
 - `python -m unittest discover -s tests -v` によるfull test suiteはGitHub Actionsをpre-mergeの正本とする。
-  CIがfull suiteを実行するrepositoryでは、具体的な理由なしに同じfull suiteをAI session内で重複実行・監視しない
+  CIがfull suiteを実行するrepositoryでは、同じfull suiteをローカルで毎回重複実行することを標準要件としない
 - ローカルfull suiteは、CI failureの再現・調査、shared test infrastructureやcross-cutting behaviorの広い変更、
   CIを利用できない状況、Issueまたはユーザーの明示要求など、具体的な理由がある場合に実行する
 - review修正後は変更箇所に応じたfocused testを再実行し、full regressionは原則としてCIへ任せる
+- merge前にGitHub Actionsのfull suiteがpassしていることを確認する
 - 文書だけの変更では最低限`git diff --check`を実行し、source code・test codeの変更が
   含まれないことを確認する。Markdown lint等が標準化されている場合はそれも実行する
 - 外部serviceを使うtestでは本物のtokenや個人データを使用しない
