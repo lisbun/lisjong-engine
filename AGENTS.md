@@ -67,13 +67,9 @@ paid usage / creditの不要な消費を避ける。
   task全体へ機械的に適用しない
 - deterministicなformat、lint、test、diff、CI status等はtool結果を正本として再利用し、
   AIが同じ事実を理由なく繰り返し再推論・再確認しない
-- local validationはchanged behaviorをcoverするfocused testを優先する。CIがfull regressionの
-  正本である場合、具体的な理由なしにAI session内でfull suiteを重複実行・監視しない
 - 長時間commandについて、結果が変化し得ない短い間隔でのpollingを繰り返さない。
   完了確認は合理的な間隔または利用可能なcompletion mechanismを使う
-- implementation self-reviewとCIが十分な場合、PR reviewはIssue acceptance criteriaとhigh-risk
-  boundaryから開始する。review修正後はchanged area、既知finding、その修正から生じ得る
-  regressionへfocused re-reviewし、新しい具体的riskなしにopen-ended broad reviewをやり直さない
+- local validationとreviewの範囲は「テストと品質確認」「AI code review」に従う
 - AIが必要な情報をIssue、PR、tool result、current sessionで既に取得済みなら、stalenessの
   合理的懸念がない限り同じ情報を再取得しない
 - resource / credit節約を理由にcorrectness、security、data integrity、information-flow boundary、
@@ -105,14 +101,12 @@ paid usage / creditの不要な消費を避ける。
 - merge前にIssueのscope / acceptance criteriaと既存contractを確認し、implementation
   self-review、必要なCI、semantic reviewを完了する。CI成功だけでレビュー済みとしない
 - 対象head SHA、レビュー結論、blocking指摘の解消、検証結果をPRへ記録する。
-  修正後は変更範囲・既知finding・直接のregressionをfocused re-reviewする。
-  high-risk changeの追加レビューは「AI code review」の規則に従う
+  修正後のfocused re-reviewとhigh-risk changeの追加レビューは「AI code review」に従う
 - blocking指摘がなく、当該headの必要CI / full suiteとbranch protection上の条件が満たされたら、
   原則squash mergeする。merge時はexpected head SHAを指定し、head変更時は差分とCIを再確認する。
   branch protectionやrequired reviewを迂回しない
-- Issue全体の完了条件と証拠が揃った場合は、`Closes #...`による自動closeまたは手動の
-  completed closeを行ってよい。実装mergeだけで実測・評価待ちのIssueをcloseしない。
-  一部完了なら`Refs #...`を使う
+- Issue全体の完了条件と証拠が揃った場合は、自動closeまたは手動のcompleted closeを行ってよい。
+  実装mergeだけで実測・評価待ちのIssueをcloseしない（`Closes` / `Refs`の使い分けは上記）
 - 重複・置換・中止等でIssue/PRをmergeせずcloseする場合も、根拠と引継ぎ先（あれば）を記録し、
   適切なclose理由を使えば追加承認不要。未解決のscope・方針判断を勝手に完了や中止としない
 - 個別のユーザーによる保留、draft、具体的な未決判断がある場合は解消するまでmerge / closeしない。
@@ -166,12 +160,8 @@ paid usage / creditの不要な消費を避ける。
   permission、secret、外部公開、課金へ影響しない安全なcleanup設定に限り追加承認を不要とする
 - 上記の条件を満たすmerge・closeと定型cleanupを除き、破壊的操作、外部公開、課金、認証情報の
   使用は、対象と影響を示して承認を得る
-
-
-上記のmerge / closeの継続承認（lisbun/lisjong-project#106）と追加承認なしで進めてよい作業
-（lisbun/lisjong-project#118）は、それぞれに記載した範囲に限る。課金実行・実験計画の承認・
-正式評価・稼働bot切替等の別承認やgateを変更しない。自律強化loopの運用開始（project #98等）も
-別判断とする。
+- #106・#118の継続承認はそれぞれに記載した範囲に限り、課金実行・実験計画の承認・正式評価・
+  稼働bot切替等の別承認やgate、自律強化loopの運用開始（project #98等）を変更しない
 
 ### AI code review
 
@@ -190,8 +180,9 @@ paid usage / creditの不要な消費を避ける。
   LLM reviewは同じmechanical findingの再探索より、testの意味やcoverageを含むsemantic / architecture /
   correctness reviewへ集中する
 - 標準的にはimplementation self-review、CI / automated checks、one broad semantic / architecture reviewを
-  基本形とする。同じPR headへ理由なく複数AIのopen-ended broad reviewを重ねない。review修正後は変更箇所、
-  既知findingの解消、その変更から生じるregressionを中心にfocused re-reviewする
+  基本形とし、PR reviewはIssue acceptance criteriaとhigh-risk boundaryから開始する。同じPR headへ理由なく
+  複数AIのopen-ended broad reviewを重ねない。review修正後は変更箇所、既知findingの解消、その変更から
+  生じるregressionを中心にfocused re-reviewし、新しい具体的riskなしにbroad reviewをやり直さない
 - blockingな問題が解消しacceptance criteriaを満たした時点でreviewを終了する。追加commentを作るためだけに
   改善点探索を続けず、`blockingなし / merge可能`を正常なreview結果として扱う
 - security / credential / information-flow boundary、hidden-information boundary、public API / stable contract、
@@ -210,21 +201,15 @@ paid usage / creditの不要な消費を避ける。
 
 ### テストと品質確認
 
-変更内容に応じて、Pull Request前に次を実行する。
-
-```text
-python -m ruff format --check .
-python -m ruff check .
-```
-
+- Pull Request前に`python -m ruff format --check .`と`python -m ruff check .`を実行する
+  （CIのrequired check `quality`も同じ検査を行う）
 - source code・test codeを変更した場合は、変更したbehaviorと直接のregression boundaryをcoverする
   focused testを実装中・Pull Request前に実行する。必要なtestを追加・更新し、対象testがpassすることを確認する
 - `python -m unittest discover -s tests -v` によるfull test suiteはGitHub Actionsをpre-mergeの正本とする。
-  CIがfull suiteを実行するrepositoryでは、同じfull suiteをローカルで毎回重複実行することを標準要件としない
+  CIがfull suiteを実行するrepositoryでは、具体的な理由なしに同じfull suiteをAI session内で重複実行・監視しない
 - ローカルfull suiteは、CI failureの再現・調査、shared test infrastructureやcross-cutting behaviorの広い変更、
   CIを利用できない状況、Issueまたはユーザーの明示要求など、具体的な理由がある場合に実行する
 - review修正後は変更箇所に応じたfocused testを再実行し、full regressionは原則としてCIへ任せる
-- merge前にGitHub Actionsのfull suiteがpassしていることを確認する
 - 文書だけの変更では最低限`git diff --check`を実行し、source code・test codeの変更が
   含まれないことを確認する。Markdown lint等が標準化されている場合はそれも実行する
 - 外部serviceを使うtestでは本物のtokenや個人データを使用しない
