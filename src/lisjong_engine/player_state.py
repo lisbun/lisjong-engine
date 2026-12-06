@@ -335,7 +335,7 @@ class PlayerState:
         )
 
     def clear_temporary_furiten(self) -> None:
-        """自分のツモ番が来たことによる、同巡内フリテンの解除。"""
+        """自分のツモまたは打牌による、同巡内フリテンの解除。"""
         self._missed_ron_furiten = cleared_temporary_reason(self._missed_ron_furiten)
 
     def copy(self) -> "PlayerState":

@@ -2511,6 +2511,14 @@ class RoundStateFuritenTest(unittest.TestCase):
             frozenset({FuritenReason.RIICHI}),
         )
 
+        # 自分の打牌でも、立直後の見逃しは解除されない。
+        discard_drawn_tile(state, Seat.EAST)
+
+        self.assertEqual(
+            state.furiten_reasons(Seat.EAST),
+            frozenset({FuritenReason.RIICHI}),
+        )
+
     def test_a_furiten_seat_is_not_offered_a_ron_on_the_same_tile(self) -> None:
         state = _riichi_declaration_state()
         resolve_all_pass(state)
