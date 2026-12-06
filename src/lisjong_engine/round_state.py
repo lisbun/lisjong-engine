@@ -888,6 +888,8 @@ class RoundState:
             else transition.wall.draw()
         )
         # 自分のツモ番が来た時点で、同巡内の見逃しフリテンは解除される。
+        # ツモ後は自分の打牌まで他家の牌でロンする機会がないため、打牌時の
+        # 解除（`_apply_discard`）と結果は変わらない。
         transition.players[seat].clear_temporary_furiten()
         transition.players[seat].add_tile(tile)
         transition.drawn_tile_id = tile.id
@@ -963,6 +965,10 @@ class RoundState:
         discard = player.discard_tile(action.tile_id, is_tsumogiri=is_tsumogiri)
         # 一発は、立直した席自身の次の打牌で失効する。
         player.cancel_ippatsu()
+        # 同巡内の見逃しフリテンは自分の打牌時に解除される。ツモを伴わない
+        # チー・ポン後の打牌でも解除されることが、ツモ時の解除だけでは
+        # 表現できない（lisjong-engine#69）。
+        player.clear_temporary_furiten()
         discard_source = transition.drawn_tile_source
         transition.drawn_tile_id = None
         transition.drawn_tile_source = None
