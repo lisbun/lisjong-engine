@@ -39,8 +39,8 @@ AI戦略、Policy、RiichiEnv、RiichiLab、mjai通信、online通信、認証�
 
 - **#118** は記録を条件に、既存Issue / PRへの分析・意見・レビュー投稿、設計のみ・調査のみのIssue本文更新を認める。既存の決定・scope・対象外・停止条件・判定基準は変えず、変更と理由をコメントする。
 - 既存保存物・既使用developmentデータの事前固定分析は、新規対局・seed予約・課金・外部取得なし。未使用評価データ（OFFLINE-EVAL、未開封formal test等）を開かず、結果後に項目を変えない。ユーザー環境ではIssue記載の時間・メモリ上限内に限る。
-- ユーザーが全体を承認し、scope・seed・予算・上限・停止条件・判定規則をIssueに事前固定した計画内のみ、gateからrehearsal、本計測、verify、回収まで連続実行可。STOP・失敗・上限超過・不整合で即停止し、再試行・条件変更せず報告する。
-- **#135** は技術調査・設計・レビュー用の公開論文・技術文書・仕様・ライセンス・公開ソース閲覧に適用。承認済みの既存固定版packageのみ公式配布元から取得し、出所・版・目的を記録して隔離一時領域で安全に展開（path traversal防止）・静的調査可。実行・install・環境/依存/repo変更・commit・課金・credential使用・内部情報送信は禁止。#118の取得制限は維持。通常の承認済み開発・CIは妨げず、遡及承認もしない。
+- ユーザーが全体を承認し、scope・seed・予算・上限・停止条件・判定規則をIssueに事前固定した計画内のみ、gateからrehearsal、本計測、verify、回収まで連続実行可。承認済みの内部ステップは再確認不要だが、課金Launch等の別承認は維持する。STOP・失敗・上限超過・不整合で即停止し、再試行・条件変更せず報告する。
+- **#135** は技術調査・設計・レビュー用の公開論文・技術文書・仕様・ライセンス・公開ソース閲覧に適用。既存の承認済み依存関係でversionが固定されているpackageのみ公式配布元から取得し、出所・版・目的を記録して隔離一時領域で安全に展開（path traversal防止）・静的調査可。実行・install・環境/依存/repo変更・commit・課金・credential使用・内部情報送信は禁止。#118の取得制限は維持。通常の承認済み開発・CIは妨げず、遡及承認もしない。
 - **個別承認** は方針変更（ADR・#74・#84等）、実験計画・新規実行・seed操作・学習・正式評価・課金・予算変更、Stable・稼働版、破壊的操作・認証情報使用、secret・設定・branch protection・permission・hook変更、範囲外の外部取得（clone・model・データ等）・新依存・外部コード実行・内部情報送信・外部公開に必要。対象と影響を示す。停止後の再開や基準変更は別判断。追加seed等による結果後の救済は禁止。
 - **Development** の指定・更新・切り戻しはAIに委任。根拠・理由・exact identity・未確認事項を既存Issue / PRとAI ownerのPolicy状態に残す。毎回の正式評価・ユーザー承認は不要。棋力優越や採用・稼働切替を意味しない。Overallは廃止、無人loop・旧自動昇格は凍結（#97）。
 
@@ -50,6 +50,7 @@ AI戦略、Policy、RiichiEnv、RiichiLab、mjai通信、online通信、認証�
 - Issueの完了条件と高リスク境界から、正しさ・回帰・契約・設計・所有と依存・情報流・変更に必要なテストを確認。blockingと任意提案を分ける。将来の抽象化・無関係な整理・機械判定済みのstyleを必須にしない。
 - self-review、機械検査、通常1回の広いsemantic / architecture reviewを区別する。修正後は変更点・既知指摘・直接の回帰を再確認。新たな具体的リスクなしに広いレビューを繰り返さない。安全・秘密・非公開情報・公開API・安定契約・所有移管・大規模設計・破壊や永続化等の高リスクには必要な追加・独立レビューを行う。所定の独立レビューを自己点検で代替しない。
 - blocking解消と条件充足でレビューを終える。自己点検の「blockingなし」、CI成功、独立レビュー、merge可否、Issue全体の完了は別々に判断する。
+- merge前にimplementation self-review・必要CI・semantic reviewをすべて完了する。self-reviewやCI成功でsemantic reviewを代替しない。
 - merge前に対象head SHA、検証結果・未確認の理由と影響、レビュー結論とblocking解消をPRへ記録。同一headの必要CI・full suiteと保護・required reviewを満たす。原則squash、expected head SHAを指定し、head変更時は差分・レビュー・CIを再確認する。個別保留・draft・未決判断があればmerge / closeしない。
 - 全条件と証拠が揃う場合だけ完了closeする。実測待ち等の部分完了は `Refs`、全体完了のみ `Closes`。重複・置換・中止等は根拠・引継ぎ先・適切な終了理由を残し、未解決のscopeや方針を勝手に終了扱いしない。
 - 変更担当または明示的な引継ぎ先が完了を確認する。cleanupは不要な作業branchに限定し、長期branch・未保存作業を削除しない。merge commit・Issue状態・cleanup・残件を報告する。
