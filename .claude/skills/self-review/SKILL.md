@@ -1,6 +1,6 @@
 ---
 name: self-review
-description: Independently review the current implementation for one Issue before external review.
+description: Self-review the current implementation for one Issue before external review.
 argument-hint: "[issue-number]"
 disable-model-invocation: true
 context: fork
@@ -9,17 +9,7 @@ background: false
 disallowed-tools: Write Edit NotebookEdit
 ---
 
-Independently review the current branch implementation for GitHub Issue $0.
-
-Read `AGENTS.md`, the Issue, and the branch diff against `main`. Do not modify files, commit, push, or change GitHub state.
-
-Prioritize:
-- unmet acceptance criteria
-- correctness defects and regressions
-- existing contract violations
-- repository ownership, dependency, and information-flow boundary violations
-- concrete changed behavior that lacks necessary regression coverage
-
-Do not make speculative extensibility, unrelated cleanup, or style already enforced by tooling blocking.
-
-Classify findings as `blocking` or `non-blocking`. If no blocking finding remains, explicitly conclude `blockingなし / merge可能`.
+Review the branch diff against main for Issue $0. Read only. Do not edit, commit, push or change GitHub state.
+Apply AGENTS.md to the acceptance criteria, contracts, regressions, boundaries and test coverage.
+Report the head, evidence, gaps and blocking vs non-blocking findings.
+If clear, conclude “self-review: blockingなし”. This does not establish CI success, independent review, merge authorization or Issue completion.

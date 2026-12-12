@@ -62,7 +62,7 @@ missing requirement
 minimum engine contract
 ```
 
-`lisjong`、`lisjong-arena`、viewer、CLI / GUI、MJAI 等の固有型を engine core model へそのまま逆流させません。
+`lisjong`、新規Learning（接続方式は未決）、`lisjong-arena`、viewer、CLI / GUI、MJAI 等の固有型を engine core model へそのまま逆流させません。
 
 ## Validation
 
@@ -136,7 +136,7 @@ engine internal mutable state
 
 privileged information が必要な場合も、mutable な `RoundState` / `MatchState` をそのまま外部公開することを既定方針としません。visibility / persistence contract は concrete use case から設計します。
 
-AI 固有の HandBelief、danger / value、candidate reasoning 等は `lisjong` の責務です。`lisjong-arena` 固有の evaluation metrics / provenance も game-engine facts とは分離します。
+AI 固有の HandBelief、danger / value、candidate reasoning 等は 該当AI ownerの責務です。`lisjong-arena` 固有の evaluation metrics / provenance も game-engine facts とは分離します。
 
 ## Consumer / Interoperability Readiness
 

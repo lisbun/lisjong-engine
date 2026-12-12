@@ -15,7 +15,9 @@ lisjong ecosystem全体のrepository責務、repository間依存方向、長期�
 [`lisjong-project`](https://github.com/lisbun/lisjong-project) を正本とします。
 本repositoryでは `lisjong-engine` 内部のgame engine architectureと実装を管理します。
 
-## lisjongとの関係
+## AIとの関係
+
+[Project #75](https://github.com/lisbun/lisjong-project/issues/75)に従い、Heuristic・既存Learningは `lisjong`、新規Learningは `lisjong-learning` が担当します。下記は既存の依存例です。新規接続方法の決定やAI間の採用判断はengineの責務に含めません。
 
 ```text
 lisjong:
