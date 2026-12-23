@@ -16,6 +16,10 @@ TEMPORARY 未立直でロンを見逃した（自分の次のツモまたは打�
 RIICHI    立直後にロンを見逃した（局が終わるまで継続する）
 ```
 
+`RuleSet.yakuless_wait_furiten_enabled`のときは、役がなくてロンできない
+当たり牌が通った場合も`TEMPORARY`とする。立直していれば必ず役があるため、
+この理由で`RIICHI`になることはない。
+
 `DISCARD`は河と待ちから毎回導出できるため状態として保持しない。
 `TEMPORARY`と`RIICHI`は見逃しという過去の事実であり、河からは復元
 できないため`PlayerState`が保持する。

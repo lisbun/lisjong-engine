@@ -95,6 +95,8 @@ TENHOU_RULES = RuleSet(
     kokushi_ankan_chankan_enabled=False,
     riichi_minimum_points=1_000,
     riichi_minimum_live_wall_tiles=4,
+    houtei_after_rinshan_enabled=False,
+    yakuless_wait_furiten_enabled=False,
     double_yakuman_variants=frozenset(),
     double_wind_pair_fu=4,
 )
@@ -155,6 +157,8 @@ MAHJONG_SOUL_RULES = RuleSet(
     kokushi_ankan_chankan_enabled=True,
     riichi_minimum_points=1_000,
     riichi_minimum_live_wall_tiles=4,
+    houtei_after_rinshan_enabled=False,
+    yakuless_wait_furiten_enabled=False,
     # 旧`python-study`の`MAHJONG_SOUL_RANKED_YAKU_RULES`が採用していた
     # ダブル役満4種。4 preset中、ダブル役満を採用するのは雀魂だけである。
     double_yakuman_variants=frozenset(
@@ -231,6 +235,8 @@ M_LEAGUE_RULES = RuleSet(
     riichi_minimum_points=None,
     # 海底牌をツモった直後の立直だけを禁止する。
     riichi_minimum_live_wall_tiles=1,
+    houtei_after_rinshan_enabled=False,
+    yakuless_wait_furiten_enabled=False,
     double_yakuman_variants=frozenset(),
     double_wind_pair_fu=2,
 )

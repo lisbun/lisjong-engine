@@ -159,11 +159,16 @@ def find_winning_shapes(
         declared_melds,
     )
 
-    meld_count = len(melds)
-    if meld_count > 4 or len(tiles) + meld_count * 3 != 14:
+    return _winning_shapes_of_counts(_tile_type_counts(tiles), len(melds))
+
+
+def _winning_shapes_of_counts(
+    counts: tuple[int, ...],
+    meld_count: int,
+) -> frozenset[WinningShape]:
+    if meld_count > 4 or sum(counts) + meld_count * 3 != 14:
         return frozenset()
 
-    counts = _tile_type_counts(tiles)
     shapes: set[WinningShape] = set()
 
     if _find_standard_components(counts, 4 - meld_count):
@@ -306,6 +311,34 @@ def find_winning_tile_types(
             winning_tile_types.add(tile_type)
 
     return frozenset(winning_tile_types)
+
+
+def find_concealed_shape_wait_types(
+    concealed_tiles: Iterable[Tile],
+    declared_melds: Iterable[Meld] = (),
+) -> frozenset[TileType]:
+    """手牌の形だけで数えた待ちの牌種を返す。
+
+    `find_winning_tile_types()`と違い、副露で4枚を使い切った牌種も待ちに
+    含める。`RiichiAnkanPolicy.PRESERVE_CONCEALED_WAIT_ONLY`で、立直後の
+    暗槓の前後を比べるためだけに使う。聴牌、フリテン、和了の判定では、
+    実際に引ける牌だけを数える`find_winning_tile_types()`を使う。
+    """
+    tiles, melds = _prepare_tiles_and_melds(concealed_tiles, declared_melds)
+    counts = _tile_type_counts(tiles)
+    return frozenset(
+        tile_type
+        for tile_type in STANDARD_TILE_TYPES
+        if counts[tile_type.id] < _COPIES_PER_TILE_TYPE
+        and _winning_shapes_of_counts(
+            (
+                *counts[: tile_type.id],
+                counts[tile_type.id] + 1,
+                *counts[tile_type.id + 1 :],
+            ),
+            len(melds),
+        )
+    )
 
 
 def is_winning_shape(

@@ -211,5 +211,63 @@ class ValidateRiichiAnkanTest(unittest.TestCase):
             )
 
 
+class RiichiAnkanWaitCountingTest(unittest.TestCase):
+    """待ちの数え方が違う2つのpolicyの、両方向の差を固定する。"""
+
+    def _allowed(self, names: str, drawn: str, ankan: str | None = None):
+        ankan_names = () if ankan is None else (ankan,) * 4
+        pool = tiles(*ankan_names, *names.split(), drawn)
+        melds = () if ankan is None else (Ankan(pool[:4]),)
+        hand = pool[len(ankan_names) :]
+        quad_ids = tuple(
+            tile.id for tile in hand if tile.tile_type == hand[-1].tile_type
+        )
+        return {
+            policy
+            for policy in RiichiAnkanPolicy
+            if is_riichi_ankan_allowed(
+                hand_tiles=hand,
+                melds=melds,
+                drawn_tile=hand[-1],
+                tile_ids=quad_ids,
+                policy=policy,
+            )
+        }
+
+    def test_the_fourth_copy_of_a_wait_is_counted_only_in_the_concealed_shape(
+        self,
+    ) -> None:
+        # 1m・4m待ち。1mの暗槓で1mを使い切る。
+        self.assertEqual(
+            self._allowed("1m 1m 1m 2m 3m 4m 4m 4p 5p 6p 7p 8p 9p", "1m"),
+            {RiichiAnkanPolicy.PRESERVE_CONCEALED_WAIT_ONLY},
+        )
+
+    def test_a_wait_already_used_up_by_an_ankan_works_the_other_way(self) -> None:
+        # 2mは暗槓済み。形だけなら2m・3m待ちで、1mの暗槓の後は3mだけになる。
+        self.assertEqual(
+            self._allowed("1m 1m 1m 3m 5p 5p 5p 4s 5s 6s", "1m", ankan="2m"),
+            {
+                RiichiAnkanPolicy.PRESERVE_WAIT_AND_DECOMPOSITION,
+                RiichiAnkanPolicy.PRESERVE_WAIT_ONLY,
+            },
+        )
+
+    def test_a_changed_decomposition_is_allowed_by_both_wait_policies(self) -> None:
+        # 111222333mは、刻子3つにも順子3つにも読める。
+        self.assertEqual(
+            self._allowed("1m 1m 1m 2m 2m 2m 3m 3m 3m 7s 8s 9s 5p", "1m"),
+            {
+                RiichiAnkanPolicy.PRESERVE_WAIT_ONLY,
+                RiichiAnkanPolicy.PRESERVE_CONCEALED_WAIT_ONLY,
+            },
+        )
+
+    def test_a_changed_wait_is_rejected_by_every_policy(self) -> None:
+        self.assertEqual(
+            self._allowed("1m 1m 1m 2m 3m 4m 5m 6m 7m 8m 9m 9m 9m", "1m"), set()
+        )
+
+
 if __name__ == "__main__":
     unittest.main()

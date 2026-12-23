@@ -12,6 +12,7 @@
 from collections.abc import Iterable
 
 from lisjong_engine.meld import Meld
+from lisjong_engine.round_event import DrawSource
 from lisjong_engine.rules import RuleSet
 from lisjong_engine.tile import Tile
 from lisjong_engine.win_context import (
@@ -71,6 +72,24 @@ def can_declare_ron(
         return False
 
     return bool(evaluate_yaku(context, rules))
+
+
+def is_houtei_discard(
+    *,
+    discard_source: DrawSource | None,
+    remaining_count: int,
+    rules: RuleSet,
+) -> bool:
+    """その打牌へのロンが河底撈魚になるかを返す。
+
+    `discard_source`は、打牌の直前に引いた牌の出所である。合法手の判定と
+    和了の確定は、どちらもこの関数を使う。
+    """
+    if remaining_count != 0:
+        return False
+    if discard_source is DrawSource.RINSHAN:
+        return rules.houtei_after_rinshan_enabled
+    return discard_source is DrawSource.LIVE_WALL
 
 
 def is_kokushi_win(

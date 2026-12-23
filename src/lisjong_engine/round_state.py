@@ -111,6 +111,7 @@ from lisjong_engine.riichi_event import (
     RiichiDeclarationFinalization,
     finalize_riichi_declaration,
 )
+from lisjong_engine.ron_legality import is_houtei_discard
 from lisjong_engine.round_event import (
     DoraIndicatorRevealedEvent,
     DrawSource,
@@ -1069,7 +1070,7 @@ class RoundState:
         resolution: ReactionResolution,
         target_tile: Tile,
     ) -> None:
-        self._record_missed_rons(transition, resolution)
+        self._record_missed_rons(transition, resolution, target_tile)
         if resolution.is_ron:
             self._apply_ron(transition, resolution, target_tile)
             self._mark(transition, TransactionStepKind.REACTION_RESOLVED)
@@ -1117,10 +1118,12 @@ class RoundState:
         保留中の加槓・暗槓を成立させないことで、槍槓で槓が流れる契約も
         同時に満たす。
         """
-        is_last_tile = (
-            resolution.origin is ReactionOrigin.DISCARD
-            and transition.pending_discard_source is DrawSource.LIVE_WALL
-            and transition.wall.remaining_count == 0
+        is_last_tile = resolution.origin is ReactionOrigin.DISCARD and (
+            is_houtei_discard(
+                discard_source=transition.pending_discard_source,
+                remaining_count=transition.wall.remaining_count,
+                rules=self._rules,
+            )
         )
         transition.pending_ron_resolution = PendingRonResolution(
             resolution,
@@ -1427,23 +1430,51 @@ class RoundState:
         self,
         transition: _Transition,
         resolution: ReactionResolution,
+        target_tile: Tile,
     ) -> None:
-        """ロンできた牌を見逃した席だけを、フリテンへ反映する。
+        """ロンできた牌を見逃した席を、フリテンへ反映する。
 
         頭ハネで成立しなかったロン選択者は見逃しではないため、
         `ron_passed_seats`へ含まれず、ここでも対象にならない。
+        `yakuless_wait_furiten_enabled`のときは、役がなくてロンできない
+        当たり牌が通った席も、見逃しと同じに扱う。
         """
         new_events = []
         for seat in reaction_seat_order(resolution.source_seat):
-            if seat not in resolution.ron_passed_seats:
-                continue
             player = transition.players[seat]
+            if (
+                seat not in resolution.ron_passed_seats
+                and not self._passes_a_yakuless_wait(
+                    resolution, seat, player, target_tile
+                )
+            ):
+                continue
             player.record_missed_ron()
             reason = player.missed_ron_furiten
             if reason is None:
                 raise RoundInvariantError("a missed ron must set a furiten reason")
             new_events.append(MissedRonRecordedEvent(seat, reason))
         transition.events = transition.events.appended(new_events)
+
+    def _passes_a_yakuless_wait(
+        self,
+        resolution: ReactionResolution,
+        seat: Seat,
+        player: PlayerState,
+        target_tile: Tile,
+    ) -> bool:
+        """役がないためロンできない当たり牌の打牌が、この席の前を通ったか。
+
+        加槓へのロンには槍槓の役が付き、暗槓へのロンは国士無双に限るので、
+        対象は打牌だけになる。すでにフリテンの席は、状態が変わらない。
+        """
+        return (
+            self._rules.yakuless_wait_furiten_enabled
+            and resolution.origin is ReactionOrigin.DISCARD
+            and seat not in resolution.ron_capable_seats
+            and not player.is_furiten
+            and target_tile.tile_type in player.winning_tile_types
+        )
 
     def _finalize_riichi(
         self,
