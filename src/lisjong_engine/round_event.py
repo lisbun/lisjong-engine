@@ -207,7 +207,11 @@ class RiichiFinalizedEvent(RoundEvent):
 
 @dataclass(frozen=True)
 class MissedRonRecordedEvent(RoundEvent):
-    """ロンできた牌を見逃した席のフリテン遷移を表す。"""
+    """ロンできた牌を見逃した席のフリテン遷移を表す。
+
+    `RuleSet.yakuless_wait_furiten_enabled`のときは、役がなくてロンできない
+    当たり牌が通った席にも記録する。
+    """
 
     seat: Seat
     reason: FuritenReason

@@ -185,6 +185,8 @@ rules = replace(RuleSet.default(), return_points=25_000)
 | 立直・槓 | `kokushi_ankan_chankan_enabled` | `False` |
 | 立直・槓 | `riichi_minimum_points` | `1_000` |
 | 立直・槓 | `riichi_minimum_live_wall_tiles` | `4` |
+| ロン・フリテン | `houtei_after_rinshan_enabled` | `False` |
+| ロン・フリテン | `yakuless_wait_furiten_enabled` | `False` |
 | 役config | `double_yakuman_variants` | `frozenset()` |
 | 符config | `double_wind_pair_fu` | `4` |
 
@@ -279,10 +281,35 @@ policy enumで表現する。
 
 - `PRESERVE_WAIT_AND_DECOMPOSITION`: 待ち牌の種類に加えて、和了可能な面子分解の
   維持まで要求する
-- `PRESERVE_WAIT_ONLY`: 待ち牌の種類の不変までを要求する
+- `PRESERVE_WAIT_ONLY`: 待ち牌の種類の不変までを要求する。槓で4枚を使い切った牌種は、
+  もう引けないため待ちに数えない
+- `PRESERVE_CONCEALED_WAIT_ONLY`: 待ち牌の種類の不変までを要求する。槓を除いた手牌の
+  形だけで待ちを数え、槓で使い切った牌種も待ちに含める
 
 送り槓禁止（暗槓にツモ牌を含むこと）と待ち牌種類の不変は、全policy共通の必須条件で
 あり、このenumの対象外である。
+
+後ろの2つの違いは、片方だけが許す形が両方向にある。
+
+- `1112344m 456789p` で `1m` をツモった場合：待ちは `1m`・`4m`。暗槓で `1m` を使い切るので、
+  `PRESERVE_WAIT_ONLY` では待ちが `4m` だけに変わり、認めない。
+  `PRESERVE_CONCEALED_WAIT_ONLY` では変わらず、認める
+- `2m` を暗槓済みの `1113m 555p 456s` で `1m` をツモった場合：`PRESERVE_WAIT_ONLY` では
+  待ちは前後とも `3m` だけで、認める。`PRESERVE_CONCEALED_WAIT_ONLY` では `2m`・`3m` が
+  `3m` だけに変わり、認めない
+
+この数え方は、立直後の暗槓の前後を比べる時だけに使う。聴牌、フリテン、和了の判定で
+使う待ちは、どのpolicyでも変わらない。
+
+### 嶺上牌の後の河底と、役のない当たり牌のフリテン
+
+- `houtei_after_rinshan_enabled`: 嶺上牌を引いた後の打牌が局の最後の打牌になったとき、
+  河底撈魚を認めるか。合法手の判定と和了の確定は同じ関数（`is_houtei_discard()`）を使う
+- `yakuless_wait_furiten_enabled`: 和了形は完成するが役がなくてロンできない打牌が通った
+  とき、見逃しと同じく同巡内フリテンにするか。解除の時点は、見逃しと同じである
+
+どちらも、first-partyの4つのpresetでは `False` である。外部サービスの実際の扱いを
+確かめて決めた値ではなく、設定を足す前の動きを保つための値である。
 
 ### FinalPointsRounding
 

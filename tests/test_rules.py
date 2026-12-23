@@ -125,6 +125,12 @@ class DefaultRuleSetTest(unittest.TestCase):
         self.assertEqual(rules.riichi_minimum_points, 1_000)
         self.assertEqual(rules.riichi_minimum_live_wall_tiles, 4)
 
+    def test_ron_and_furiten_values(self) -> None:
+        rules = RuleSet.default()
+
+        self.assertFalse(rules.houtei_after_rinshan_enabled)
+        self.assertFalse(rules.yakuless_wait_furiten_enabled)
+
     def test_absorbed_yaku_and_fu_config_values(self) -> None:
         # 旧`YakuRules`・`FuRules`の標準値が`RuleSet`自身へ統合されている。
         rules = RuleSet.default()
@@ -197,6 +203,8 @@ class RuleSetValidationTest(unittest.TestCase):
             ("four_kans_abortive_draw_enabled", 1),
             ("four_riichi_abortive_draw_enabled", 1),
             ("kokushi_ankan_chankan_enabled", 1),
+            ("houtei_after_rinshan_enabled", 1),
+            ("yakuless_wait_furiten_enabled", 1),
             ("kan_dora_reveal_policy", "immediate"),
             ("pao_compound_yakuman_policy", "full_hand"),
             ("pao_yaku", (Yaku.DAISANGEN, "daisuushii")),

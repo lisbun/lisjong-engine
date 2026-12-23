@@ -20,6 +20,7 @@ from lisjong_engine.winning import (
     StandardWinningDecomposition,
     TripletGroup,
     WinningShape,
+    find_concealed_shape_wait_types,
     find_standard_decompositions,
     find_winning_shapes,
     find_winning_tile_types,
@@ -114,6 +115,8 @@ def validate_riichi_ankan(
     送り槓の禁止（暗槓にツモ牌を含むこと）と待ち牌種類の不変は、policyに
     関わらず必須である。`PRESERVE_WAIT_AND_DECOMPOSITION`のときだけ、
     さらに和了時の面子分解の維持まで要求する。
+    `PRESERVE_CONCEALED_WAIT_ONLY`は、この比較に限って、槓で使い切った
+    牌種も待ちに数える。
 
     合法手生成と適用時の再検証は、どちらもこの関数を通す。
     """
@@ -137,11 +140,16 @@ def validate_riichi_ankan(
     hand_after = tuple(tile for tile in hand if tile.id not in quad_tile_ids)
     melds_after = (*declared_melds, ankan)
 
-    waits_before = find_winning_tile_types(hand_before_draw, declared_melds)
-    waits_after = find_winning_tile_types(hand_after, melds_after)
+    find_waits = (
+        find_concealed_shape_wait_types
+        if policy is RiichiAnkanPolicy.PRESERVE_CONCEALED_WAIT_ONLY
+        else find_winning_tile_types
+    )
+    waits_before = find_waits(hand_before_draw, declared_melds)
+    waits_after = find_waits(hand_after, melds_after)
     if waits_after != waits_before:
         raise ValueError("riichi ankan must not change winning tile types")
-    if policy is RiichiAnkanPolicy.PRESERVE_WAIT_ONLY:
+    if policy is not RiichiAnkanPolicy.PRESERVE_WAIT_AND_DECOMPOSITION:
         return
 
     if not _preserves_decompositions(

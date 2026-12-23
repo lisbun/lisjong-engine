@@ -88,12 +88,20 @@ class RiichiAnkanPolicy(Enum):
     """立直後の暗槓をどこまで許容するかを表す。
 
     送り槓禁止（暗槓にツモ牌を含むこと）と待ち牌種類の不変は
-    全ポリシー共通の必須条件であり、このenumは、それに加えて
-    和了時の面子分解の維持まで要求するかどうかだけを切り替える。
+    全ポリシー共通の必須条件であり、このenumは、その待ちの数え方と、
+    和了時の面子分解の維持まで要求するかどうかを切り替える。
+
+    ``PRESERVE_WAIT_AND_DECOMPOSITION``: 待ちに加え、面子分解の維持まで
+    要求する。
+    ``PRESERVE_WAIT_ONLY``: 待ちの不変だけを要求する。槓で4枚を使い切った
+    牌種は、もう引けないため待ちに数えない。
+    ``PRESERVE_CONCEALED_WAIT_ONLY``: 待ちの不変だけを要求する。槓を除いた
+    手牌の形だけで待ちを数え、槓で使い切った牌種も待ちに含める。
     """
 
     PRESERVE_WAIT_AND_DECOMPOSITION = "preserve_wait_and_decomposition"
     PRESERVE_WAIT_ONLY = "preserve_wait_only"
+    PRESERVE_CONCEALED_WAIT_ONLY = "preserve_concealed_wait_only"
 
 
 class FinalPointsRounding(Enum):
@@ -225,6 +233,14 @@ class RuleSet:
     # 次巡の自摸番の有無自体は立直可否条件にしない。
     riichi_minimum_live_wall_tiles: int
 
+    # ロンとフリテン
+    # 嶺上牌を引いた後の打牌が最後の打牌になったとき、河底撈魚を認めるか。
+    # 認めない場合、河底は通常のツモ（または海底ツモ）の後の打牌に限る。
+    houtei_after_rinshan_enabled: bool
+    # 和了形は完成するが役がなくてロンできない牌が通ったとき、見逃しと
+    # 同じく同巡内フリテンにするか。
+    yakuless_wait_furiten_enabled: bool
+
     # 役に関する設定（旧`YakuRules`相当）。
     # 2倍役満として扱う役。空集合ならダブル役満を採用しない。
     double_yakuman_variants: frozenset[Yaku]
@@ -281,6 +297,8 @@ class RuleSet:
             "four_riichi_abortive_draw_enabled",
             "pao_enabled",
             "kokushi_ankan_chankan_enabled",
+            "houtei_after_rinshan_enabled",
+            "yakuless_wait_furiten_enabled",
         )
         for field_name in boolean_fields:
             if type(getattr(self, field_name)) is not bool:
@@ -440,6 +458,8 @@ class RuleSet:
             kokushi_ankan_chankan_enabled=False,
             riichi_minimum_points=1_000,
             riichi_minimum_live_wall_tiles=4,
+            houtei_after_rinshan_enabled=False,
+            yakuless_wait_furiten_enabled=False,
             double_yakuman_variants=frozenset(),
             double_wind_pair_fu=4,
         )

@@ -57,7 +57,11 @@ from lisjong_engine.legal_action import (
 from lisjong_engine.meld import Chi, Daiminkan, Pon
 from lisjong_engine.player_state import PlayerState
 from lisjong_engine.reaction import reaction_action_sort_key, reaction_seat_order
-from lisjong_engine.ron_legality import can_declare_ron, is_kokushi_win
+from lisjong_engine.ron_legality import (
+    can_declare_ron,
+    is_houtei_discard,
+    is_kokushi_win,
+)
 from lisjong_engine.round_event import DrawSource
 from lisjong_engine.round_phase import RoundPhase
 from lisjong_engine.rules import RuleSet
@@ -373,9 +377,10 @@ def derive_discard_reaction_actions(
         seat,
         target_tile,
         origin=WinOrigin.DISCARD,
-        is_last_tile=(
-            view.pending_discard_source is DrawSource.LIVE_WALL
-            and view.remaining_count == 0
+        is_last_tile=is_houtei_discard(
+            discard_source=view.pending_discard_source,
+            remaining_count=view.remaining_count,
+            rules=view.rules,
         ),
     ):
         actions.append(RonLegalAction(ReactionOrigin.DISCARD, target_tile.id))
