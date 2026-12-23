@@ -325,11 +325,15 @@ def derive_kuikae_forbidden_tile_types(
         return frozenset({last_meld.called_tile.tile_type})
     if not isinstance(last_meld, Chi):
         return frozenset()
+    return _kuikae_forbidden_tile_types_after_chi(last_meld)
 
-    called_rank = last_meld.called_tile.tile_type.rank
-    category = last_meld.called_tile.tile_type.category
+
+def _kuikae_forbidden_tile_types_after_chi(chi: Chi) -> frozenset[TileType]:
+    """そのチーの直後の打牌で禁止される牌種。チーの可否の判定と共有する。"""
+    called_rank = chi.called_tile.tile_type.rank
+    category = chi.called_tile.tile_type.category
     all_ranks = sorted(
-        (called_rank, *(tile.tile_type.rank for tile in last_meld.consumed_tiles))
+        (called_rank, *(tile.tile_type.rank for tile in chi.consumed_tiles))
     )
     forbidden_ranks = {called_rank}
     if called_rank == all_ranks[0]:
@@ -461,7 +465,7 @@ def _derive_call_actions(
         actions.extend(
             ChiLegalAction(target_tile.id, tuple(tile.id for tile in consumed))
             for consumed in combinations(hand_tiles, 2)
-            if _is_constructible(Chi, target_tile, consumed, discarder)
+            if _can_chi(hand_tiles, target_tile, consumed, discarder)
         )
     return tuple(actions)
 
@@ -567,6 +571,29 @@ def _leaves_tenpai(player: PlayerState, tile_id: int) -> bool:
     trial_player = player.copy()
     trial_player.discard_tile(tile_id, is_tsumogiri=False)
     return bool(find_winning_tile_types(trial_player.hand_tiles, trial_player.melds))
+
+
+def _can_chi(
+    hand_tiles: tuple[Tile, ...],
+    target_tile: Tile,
+    consumed_tiles: tuple[Tile, ...],
+    discarder: Seat,
+) -> bool:
+    """順子を作れて、かつチーの後に切れる牌が1枚以上残るか。
+
+    残りの手牌がすべて喰い替えで切れないチーは、成立しても打牌できず
+    対局を続けられないため、合法手にしない。ポンは、同じ牌が5枚以上
+    なければこの形にならないので、確かめる必要がない。
+    """
+    if not _is_constructible(Chi, target_tile, consumed_tiles, discarder):
+        return False
+    forbidden_types = _kuikae_forbidden_tile_types_after_chi(
+        Chi(target_tile, consumed_tiles, discarder)
+    )
+    return any(
+        tile not in consumed_tiles and tile.tile_type not in forbidden_types
+        for tile in hand_tiles
+    )
 
 
 def _is_constructible(

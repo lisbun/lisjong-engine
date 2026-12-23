@@ -548,8 +548,14 @@ class DeriveDiscardReactionActionsTest(unittest.TestCase):
 
     def test_only_the_next_seat_may_chi(self) -> None:
         chi_tiles = tiles("5p", "5p", "5p", "6p", "6p", "6p")
-        next_player = PlayerState(Seat.SOUTH, (chi_tiles[1], chi_tiles[4]))
-        far_player = PlayerState(Seat.NORTH, (chi_tiles[2], chi_tiles[5]))
+        # チーの後に切れる牌として、喰い替えにならない1枚を足す。
+        spare_tiles = tiles("9s", "9s")
+        next_player = PlayerState(
+            Seat.SOUTH, (chi_tiles[1], chi_tiles[4], spare_tiles[0])
+        )
+        far_player = PlayerState(
+            Seat.NORTH, (chi_tiles[2], chi_tiles[5], spare_tiles[1])
+        )
 
         view = self._view(players=_players(south=next_player, north=far_player))
 
