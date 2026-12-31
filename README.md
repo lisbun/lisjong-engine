@@ -17,7 +17,7 @@ lisjong ecosystem全体のrepository責務、repository間依存方向、長期�
 
 ## AIとの関係
 
-[Project #75](https://github.com/lisbun/lisjong-project/issues/75)に従い、Heuristic・既存Learningは `lisjong`、新規Learningは `lisjong-learning` が担当します。下記は既存の依存例です。新規接続方法の決定やAI間の採用判断はengineの責務に含めません。
+[Project ADR 0014](https://github.com/lisbun/lisjong-project/blob/main/docs/decisions/0014-consolidate-ai-development-in-lisjong.md)に従い、AI開発は `lisjong` が担当します（進行中のT1は `lisjong-learning`）。下記は既存の依存例です。新規接続方法の決定やAI間の採用判断はengineの責務に含めません。
 
 ```text
 lisjong:
