@@ -599,7 +599,7 @@ consumerがomniscientな`RoundState.events`へ直接触れずに済むよう、e
 `build_seat_observation()`と違いdecision phaseを要求しない。evidenceは意思決定snapshot
 ではなく、局のどの時点でも参照できる観測履歴だからである。
 
-HandBelief / ML / dataset featureの解釈は該当AIの責務（`lisjong`。進行中のT1は`lisjong-learning`）。engineへAI・ML・Arenaの依存を導入せず、各consumerが同じ公開境界を守る。
+HandBelief / ML / dataset featureの解釈は該当AIの責務（`lisjong`）。engineへAI・ML・Arenaの依存を導入せず、各consumerが同じ公開境界を守る。
 
 ### Round completion境界でのseat-relative evidence delivery
 
